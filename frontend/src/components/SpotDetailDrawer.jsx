@@ -16,6 +16,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ServiceTypeBadge from './ServiceTypeBadge';
+import PortfolioImage from './PortfolioImage';
 import {
   formatRupiah,
   formatPriceUnit,
@@ -32,7 +33,8 @@ export default function SpotDetailDrawer({
   onSelectPhotographerOnMap,
   onOpenAuth,
   onNotify,
-  onReviewSubmitted
+  onReviewSubmitted,
+  topOffset = null
 }) {
   const { user } = useAuth();
   const [matchedPhotographers, setMatchedPhotographers] = useState([]);
@@ -119,7 +121,10 @@ export default function SpotDetailDrawer({
   };
 
   return (
-    <aside className="fixed inset-x-0 bottom-0 top-16 z-30 flex flex-col border-l border-[#E5E2DC] bg-white shadow-2xl sm:left-auto sm:w-[460px] lg:w-[490px]">
+    <aside
+      style={topOffset ? { top: `${topOffset}px` } : undefined}
+      className="fixed inset-x-0 bottom-0 top-16 z-30 flex flex-col border-l border-[#E5E2DC] bg-white shadow-2xl sm:left-auto sm:w-[460px] lg:w-[490px]"
+    >
       {/* Header */}
       <div className="flex items-start justify-between border-b border-[#E5E2DC] bg-[#F8F7F4] px-5 py-4">
         <div className="pr-3">
@@ -326,7 +331,7 @@ export default function SpotDetailDrawer({
 
                   {pg.spot_portfolios && pg.spot_portfolios.length > 0 && (
                     <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] p-2.5">
-                      <img
+                      <PortfolioImage
                         src={pg.spot_portfolios[0].photo_url}
                         alt={pg.spot_portfolios[0].title}
                         className="h-11 w-11 rounded-lg object-cover"
@@ -346,10 +351,17 @@ export default function SpotDetailDrawer({
                     <button
                       type="button"
                       onClick={() => onOpenBooking(pg, spot)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C26D1F] px-3 py-2.5 text-xs font-bold text-white transition hover:bg-[#9A5416]"
+                      disabled={user?.user_id === pg.user_id}
+                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
+                        user?.user_id === pg.user_id
+                          ? 'cursor-not-allowed bg-stone-200 text-stone-500'
+                          : 'bg-[#C26D1F] text-white hover:bg-[#9A5416]'
+                      }`}
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Booking / WhatsApp</span>
+                      <span>
+                        {user?.user_id === pg.user_id ? 'Profil Anda' : 'Booking / WhatsApp'}
+                      </span>
                     </button>
                     {onSelectPhotographerOnMap && (
                       <button
@@ -381,7 +393,7 @@ export default function SpotDetailDrawer({
                   key={pf.portfolio_id}
                   className="overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]"
                 >
-                  <img
+                  <PortfolioImage
                     src={pf.photo_url}
                     alt={pf.title}
                     className="h-28 w-full object-cover"

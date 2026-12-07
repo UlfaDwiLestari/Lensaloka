@@ -11,6 +11,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ServiceTypeBadge from './ServiceTypeBadge';
+import PortfolioImage from './PortfolioImage';
 import { formatRupiah, formatPriceUnit, formatDateIndo } from '../utils/formatters';
 
 export default function PhotographerDetailModal({
@@ -52,6 +53,7 @@ export default function PhotographerDetailModal({
   if (!initialPhotographer) return null;
 
   const photographer = detail || initialPhotographer;
+  const isOwnProfile = user?.user_id === photographer.user_id;
   const displayRating = Number(stats?.avg_rating ?? photographer.avg_rating ?? 0);
   const displayTotal = stats?.total_reviews ?? photographer.total_reviews ?? reviews.length;
 
@@ -187,10 +189,11 @@ export default function PhotographerDetailModal({
                     key={pf.portfolio_id}
                     className="overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]"
                   >
-                    <img
+                    <PortfolioImage
                       src={pf.photo_url}
                       alt={pf.title}
                       className="h-40 w-full object-cover"
+                      showLabel
                     />
                     <div className="p-3">
                       <div className="text-xs font-extrabold text-[#141413]">{pf.title}</div>
@@ -280,14 +283,20 @@ export default function PhotographerDetailModal({
           </button>
           <button
             type="button"
+            disabled={isOwnProfile}
             onClick={() => {
+              if (isOwnProfile) return;
               onClose();
               onOpenBooking(photographer, null);
             }}
-            className="flex items-center gap-2 rounded-xl bg-[#C26D1F] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#9A5416]"
+            className={`flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold shadow-sm ${
+              isOwnProfile
+                ? 'cursor-not-allowed bg-stone-200 text-stone-500'
+                : 'bg-[#C26D1F] text-white hover:bg-[#9A5416]'
+            }`}
           >
             <MessageCircle className="h-4 w-4" />
-            <span>Booking / Hubungi via WhatsApp</span>
+            <span>{isOwnProfile ? 'Profil Anda' : 'Booking / Hubungi via WhatsApp'}</span>
           </button>
         </div>
       </div>

@@ -12,6 +12,14 @@ function normalizeWhatsApp(rawNumber) {
   return `62${digits}`;
 }
 
+function todayDateString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function formatDateIndonesian(dateStr) {
   try {
     const date = new Date(dateStr);
@@ -45,8 +53,15 @@ async function createInquiry(req, res) {
       });
     }
 
+    if (String(session_date) < todayDateString()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Tanggal sesi tidak boleh tanggal yang sudah lewat.'
+      });
+    }
+
     const [photographerRows] = await pool.query(
-      `SELECT p.photographer_id, p.user_id, p.studio_name, p.business_whatsapp, u.full_name AS owner_name
+      `SELECT p.photographer_id, p.user_id, p.studio_name, p.business_whatsapp, p.studio_address, u.full_name AS owner_name
        FROM photographers p
        JOIN users u ON u.user_id = p.user_id
        WHERE p.photographer_id = ?
@@ -63,9 +78,17 @@ async function createInquiry(req, res) {
 
     const photographer = photographerRows[0];
 
+    if (photographer.user_id === req.user.user_id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Anda tidak dapat memesan profil fotografer milik sendiri.'
+      });
+    }
+
+    const isStudioRequested = session_location_type === 'studio';
     let resolvedSpotId = null;
     let spotName = null;
-    if (spot_id !== undefined && spot_id !== null && spot_id !== '') {
+    if (!isStudioRequested && spot_id !== undefined && spot_id !== null && spot_id !== '') {
       const parsedSpotId = Number(spot_id);
       if (!Number.isInteger(parsedSpotId) || parsedSpotId <= 0) {
         return res.status(400).json({
@@ -117,6 +140,11 @@ async function createInquiry(req, res) {
       ? session_location_type
       : (resolvedSpotId ? 'spot' : 'studio');
 
+    if (safeSessionLocationType === 'studio') {
+      resolvedSpotId = null;
+      spotName = null;
+    }
+
     const [insertResult] = await pool.query(
       `INSERT INTO booking_inquiries (
         user_id,
@@ -157,9 +185,12 @@ async function createInquiry(req, res) {
 
     const waPhone = normalizeWhatsApp(photographer.business_whatsapp);
     const formattedDate = formatDateIndonesian(session_date);
+    const studioLabel = photographer.studio_address
+      ? `di studio Anda (${photographer.studio_address})`
+      : 'di studio Anda';
     const locationLabel =
       safeSessionLocationType === 'studio'
-        ? (spotName ? `di studio Anda (referensi spot: *${spotName}*)` : 'di studio Anda')
+        ? studioLabel
         : (spotName ? `di lokasi *${spotName}*` : 'di lokasi outdoor');
 
     const messageLines = [
@@ -618,6 +649,12 @@ async function updatePhotographerProfile(req, res) {
 
     const photographerId = pRows[0].photographer_id;
     const normalizedWa = normalizeWhatsApp(business_whatsapp);
+    if (!normalizedWa) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nomor WhatsApp bisnis tidak valid.'
+      });
+    }
     // service_type is the primary selector; sync has_physical_studio from it.
     // If service_type not provided (legacy client), derive from has_physical_studio.
     let safeServiceType;

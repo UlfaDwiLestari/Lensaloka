@@ -40,7 +40,7 @@ lensaloka/
 │   ├── config/              # Koneksi database
 │   ├── controllers/         # Logika API
 │   ├── middleware/          # Autentikasi JWT dan role
-│   ├── migrations/          # Migrasi skema Sprint 1
+│   ├── migrations/          # Migrasi skema Sprint 1 & perbaikan data Sprint 3
 │   ├── routes/              # Definisi endpoint
 │   ├── seed-lensaloka.js    # Data contoh tambahan (opsional)
 │   ├── server.js            # Entry point backend
@@ -88,7 +88,21 @@ SOURCE C:/laragon/www/lensaloka/database/db_fotografer_spot_foto.sql;
 
 Sesuaikan path dengan lokasi proyek.
 
-### 3. Konfigurasi Environment
+### 3. Jalankan Migrasi
+
+File SQL utama sudah memuat skema dan data terbaru, jadi langkah ini hanya diperlukan jika memakai dump lama atau ingin memastikan perbaikan data Sprint 3 diterapkan ulang. Semua script migrasi bersifat idempotent dan aman dijalankan berkali-kali.
+
+Dari folder `backend`:
+
+```bash
+node migrations/2026-12-06-sprint1-schema.js
+node migrations/2026-12-07-sprint3-data-fix.js
+```
+
+- `2026-12-06-sprint1-schema.js` melengkapi kolom, view, dan konstrain spasial Sprint 1.
+- `2026-12-07-sprint3-data-fix.js` menormalkan nomor WhatsApp (`08...` menjadi `628...`) pada `users.phone` dan `photographers.business_whatsapp`, lalu memperbaiki URL gambar portofolio yang rusak atau tidak standar.
+
+### 4. Konfigurasi Environment
 
 Backend:
 
@@ -124,7 +138,7 @@ VITE_API_URL=http://localhost:5000/api
 
 Di Linux atau macOS, gunakan `cp .env.example .env`.
 
-### 4. Install Dependency
+### 5. Install Dependency
 
 Jalankan dari root proyek:
 
@@ -138,7 +152,7 @@ cd frontend
 npm install
 ```
 
-### 5. Jalankan Backend
+### 6. Jalankan Backend
 
 Buka terminal dari root proyek:
 
@@ -149,7 +163,7 @@ npm run dev
 
 Backend berjalan di `http://localhost:5000`. Cek `http://localhost:5000/api/health` untuk memastikan koneksi database berhasil.
 
-### 6. Jalankan Frontend
+### 7. Jalankan Frontend
 
 Buka terminal baru dari root proyek:
 
@@ -179,5 +193,7 @@ Akun admin belum memiliki panel khusus. Akun fotografer bisa membuka menu Panel 
 
 - File `.env` tidak ikut di-commit. Gunakan `.env.example` sebagai acuan.
 - Data contoh sudah tersedia di file SQL. Script `backend/seed-lensaloka.js` hanya diperlukan jika ingin menambah data contoh Sprint 1 secara terpisah.
+- Nomor WhatsApp klien dan fotografer disimpan dalam format `628...` agar tautan `wa.me` langsung valid. Backend menormalkan input registrasi dan pembaruan profil secara otomatis.
+- Sesi booking dapat berlangsung di spot foto atau di studio fotografer. Untuk sesi studio, `spot_id` disimpan `NULL` dan alamat studio dipakai pada pesan WhatsApp.
 - Koordinat disimpan dengan SRID 4326 dalam format `POINT(latitude longitude)`. Di Leaflet, posisi marker ditulis sebagai `[latitude, longitude]`.
 - Jika ada perubahan field pada controller backend, sinkronkan juga `frontend/src/services/api.js` dan komponen yang memakainya.

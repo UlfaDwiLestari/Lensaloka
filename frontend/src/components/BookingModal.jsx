@@ -30,13 +30,19 @@ export default function BookingModal({
 
   useEffect(() => {
     if (isOpen) {
-      setSpotId(preselectedSpot?.spot_id ? String(preselectedSpot.spot_id) : '');
+      const defaultLocation = photographer?.service_type === 'studio' ? 'studio' : 'spot';
+      const hasPreselectedSpot = Boolean(preselectedSpot?.spot_id);
+      setSpotId(
+        defaultLocation === 'spot' && hasPreselectedSpot
+          ? String(preselectedSpot.spot_id)
+          : ''
+      );
       const defaultSkill = photographer?.skill_ids?.[0] ? String(photographer.skill_ids[0]) : '';
       setCategoryId(defaultSkill);
       const targetDate = new Date();
       targetDate.setDate(targetDate.getDate() + 2);
       setSessionDate(toLocalDateString(targetDate));
-      setSessionLocationType('spot');
+      setSessionLocationType(defaultLocation);
       setNotes('');
       setWhatsappUrl('');
     }
@@ -54,7 +60,8 @@ export default function BookingModal({
     try {
       const payload = {
         photographer_id: photographer.photographer_id,
-        spot_id: spotId ? Number(spotId) : null,
+        spot_id:
+          sessionLocationType === 'studio' || !spotId ? null : Number(spotId),
         session_location_type: sessionLocationType,
         category_id: categoryId ? Number(categoryId) : null,
         session_date: sessionDate,
@@ -185,15 +192,25 @@ export default function BookingModal({
                   <select
                     value={spotId}
                     onChange={(e) => setSpotId(e.target.value)}
-                    className="w-full rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-sm text-[#141413] outline-none focus:border-[#C26D1F] focus:bg-white"
+                    disabled={sessionLocationType === 'studio'}
+                    className="w-full rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-sm text-[#141413] outline-none focus:border-[#C26D1F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <option value="">Lokasi Bebas / Diskusikan di WhatsApp</option>
+                    <option value="">
+                      {sessionLocationType === 'studio'
+                        ? 'Lokasi Studio Fotografer'
+                        : 'Lokasi Bebas / Diskusikan di WhatsApp'}
+                    </option>
                     {spots.map((sp) => (
                       <option key={sp.spot_id} value={sp.spot_id}>
                         {sp.spot_name} ({sp.category_name})
                       </option>
                     ))}
                   </select>
+                  {sessionLocationType === 'studio' && (
+                    <p className="mt-1 text-[10px] font-medium text-[#8A857D]">
+                      Sesi berlangsung di studio fotografer, spot tidak diperlukan.
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -202,7 +219,13 @@ export default function BookingModal({
                   </label>
                   <select
                     value={sessionLocationType}
-                    onChange={(e) => setSessionLocationType(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSessionLocationType(next);
+                      if (next === 'studio') {
+                        setSpotId('');
+                      }
+                    }}
                     className="w-full rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-sm text-[#141413] outline-none focus:border-[#C26D1F] focus:bg-white"
                   >
                     <option value="spot">Di Spot / Outdoor</option>

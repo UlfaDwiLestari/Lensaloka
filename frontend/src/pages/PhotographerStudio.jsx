@@ -18,6 +18,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { createPhotographerMarkerIcon } from '../components/MapIcons';
+import PortfolioImage from '../components/PortfolioImage';
 
 function MapClickPicker({ onPickCoordinates }) {
   useMapEvents({
@@ -389,7 +390,7 @@ export default function PhotographerStudio({ categories = [], spots = [], onNoti
           {(serviceType === 'studio' || serviceType === 'both') && (
             <div>
               <label className="mb-1 block text-xs font-bold text-[#141413]">
-                Alamat Lengkap Studio Fisik
+                Alamat Studio Fisik
               </label>
               <input
                 type="text"
@@ -445,7 +446,7 @@ export default function PhotographerStudio({ categories = [], spots = [], onNoti
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C26D1F] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#9A5416] disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
-            <span>{savingProfile ? 'Menyimpan...' : 'Simpan Profil & Koordinat Spasial'}</span>
+            <span>{savingProfile ? 'Menyimpan...' : 'Simpan Profil & Lokasi'}</span>
           </button>
         </form>
 
@@ -544,7 +545,7 @@ export default function PhotographerStudio({ categories = [], spots = [], onNoti
                     key={pf.portfolio_id}
                     className="flex items-center gap-3 rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] p-2.5"
                   >
-                    <img
+                    <PortfolioImage
                       src={pf.photo_url}
                       alt={pf.title}
                       className="h-14 w-14 rounded-lg object-cover"

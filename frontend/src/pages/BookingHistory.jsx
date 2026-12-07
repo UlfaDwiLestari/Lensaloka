@@ -178,6 +178,17 @@ export default function BookingHistory({ onOpenAuth, onNotify }) {
                       >
                         {badge.label}
                       </span>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                          item.session_location_type === 'studio'
+                            ? 'bg-violet-50 text-violet-800'
+                            : 'bg-emerald-50 text-emerald-800'
+                        }`}
+                      >
+                        {item.session_location_type === 'studio'
+                          ? 'Sesi di Studio'
+                          : 'Sesi di Spot'}
+                      </span>
                       <span className="font-mono text-[11px] text-[#57534E]">
                         #{item.inquiry_id}
                       </span>
@@ -186,7 +197,7 @@ export default function BookingHistory({ onOpenAuth, onNotify }) {
                     <h2 className="mt-2 text-base font-extrabold text-[#141413]">
                       {isIncoming
                         ? `Klien: ${item.client_name}`
-                        : `Studio: ${item.studio_name}`}
+                        : `Fotografer: ${item.studio_name}`}
                     </h2>
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534E]">

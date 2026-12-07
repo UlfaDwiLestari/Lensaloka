@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, LogIn, UserPlus, Camera, User, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export default function AuthModal({ isOpen, onClose, onNotify }) {
+export default function AuthModal({ isOpen, onClose, onNotify, onRegistered }) {
   const { login, register } = useAuth();
   const [mode, setMode] = useState('login');
   const [role, setRole] = useState('user');
@@ -40,6 +40,9 @@ export default function AuthModal({ isOpen, onClose, onNotify }) {
         };
         const res = await register(payload);
         onNotify(res.message || 'Pendaftaran akun berhasil.', 'success');
+        if (onRegistered) {
+          onRegistered(res.data?.user);
+        }
       }
       onClose();
     } catch (err) {

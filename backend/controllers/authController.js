@@ -74,6 +74,14 @@ async function register(req, res) {
 
     const safeRole = role === 'photographer' ? 'photographer' : 'user';
     const normalizedEmail = String(email).trim().toLowerCase();
+    const normalizedPhone = normalizeWhatsApp(phone);
+
+    if (!normalizedPhone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nomor WhatsApp tidak valid.'
+      });
+    }
 
     const [existingUsers] = await connection.query(
       'SELECT user_id FROM users WHERE email = ? LIMIT 1',
@@ -110,7 +118,7 @@ async function register(req, res) {
     const [userResult] = await connection.query(
       `INSERT INTO users (full_name, email, phone, password_hash, role)
        VALUES (?, ?, ?, ?, ?)`,
-      [String(full_name).trim(), normalizedEmail, String(phone).trim(), passwordHash, safeRole]
+      [String(full_name).trim(), normalizedEmail, normalizedPhone, passwordHash, safeRole]
     );
 
     const userId = userResult.insertId;
@@ -123,7 +131,7 @@ async function register(req, res) {
           : `Studio ${String(full_name).trim()}`;
       const resolvedCity =
         base_city && String(base_city).trim() ? String(base_city).trim() : 'Pangkalpinang';
-      const whatsappNumber = normalizeWhatsApp(phone);
+      const whatsappNumber = normalizedPhone;
 
       const [photoResult] = await connection.query(
         `INSERT INTO photographers (
@@ -167,7 +175,7 @@ async function register(req, res) {
       user_id: userId,
       full_name: String(full_name).trim(),
       email: normalizedEmail,
-      phone: String(phone).trim(),
+      phone: normalizedPhone,
       role: safeRole,
       photographer_id: photographerId
     };

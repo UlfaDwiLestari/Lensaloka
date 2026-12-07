@@ -9,7 +9,9 @@ import {
   Camera
 } from 'lucide-react';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import ServiceTypeBadge from '../components/ServiceTypeBadge';
+import PortfolioImage from '../components/PortfolioImage';
 import { formatRupiah, formatPriceUnit } from '../utils/formatters';
 
 export default function PhotographersDirectory({
@@ -18,6 +20,7 @@ export default function PhotographersDirectory({
   onInspectPhotographer,
   onNotify
 }) {
+  const { user } = useAuth();
   const [photographers, setPhotographers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -168,10 +171,11 @@ export default function PhotographersDirectory({
                 {/* Portfolio Preview Strip */}
                 {pg.portfolios && pg.portfolios.length > 0 ? (
                   <div className="relative h-40 w-full overflow-hidden bg-[#EFECE6]">
-                    <img
+                    <PortfolioImage
                       src={pg.portfolios[0].photo_url}
                       alt={pg.portfolios[0].title}
                       className="h-full w-full object-cover"
+                      showLabel
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/70 via-transparent to-transparent" />
                     <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
@@ -269,10 +273,15 @@ export default function PhotographersDirectory({
                     <button
                       type="button"
                       onClick={() => onOpenBooking(pg, null)}
-                      className="flex items-center gap-1.5 rounded-xl bg-[#C26D1F] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#9A5416]"
+                      disabled={user?.user_id === pg.user_id}
+                      className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold shadow-sm ${
+                        user?.user_id === pg.user_id
+                          ? 'cursor-not-allowed bg-stone-200 text-stone-500'
+                          : 'bg-[#C26D1F] text-white hover:bg-[#9A5416]'
+                      }`}
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Booking</span>
+                      <span>{user?.user_id === pg.user_id ? 'Profil Anda' : 'Booking'}</span>
                     </button>
                   </div>
                 </div>

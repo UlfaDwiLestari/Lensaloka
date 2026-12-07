@@ -19,6 +19,7 @@ function MainAppContent() {
   const [toasts, setToasts] = useState([]);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pendingTab, setPendingTab] = useState(null);
   const [bookingTarget, setBookingTarget] = useState({ photographer: null, spot: null });
   const [inspectedPhotographer, setInspectedPhotographer] = useState(null);
 
@@ -44,6 +45,14 @@ function MainAppContent() {
   }, [activeTab, user?.role]);
 
   useEffect(() => {
+    if (!pendingTab) return;
+    if (user && (pendingTab !== 'studio' || user.role === 'photographer')) {
+      setActiveTab(pendingTab);
+      setPendingTab(null);
+    }
+  }, [pendingTab, user]);
+
+  useEffect(() => {
     async function loadSharedReferenceData() {
       try {
         const [catRes, spotRes] = await Promise.all([
@@ -65,7 +74,18 @@ function MainAppContent() {
       setAuthModalOpen(true);
       return;
     }
+    if (photographer?.user_id && user.user_id === photographer.user_id) {
+      notify('Ini profil fotografer Anda sendiri. Gunakan Panel Fotografer untuk mengelola profil.', 'info');
+      return;
+    }
     setBookingTarget({ photographer, spot });
+  };
+
+  const handleRegistered = (registeredUser) => {
+    if (registeredUser?.role === 'photographer') {
+      setInspectedPhotographer(null);
+      setPendingTab('studio');
+    }
   };
 
   return (
@@ -116,6 +136,7 @@ function MainAppContent() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onNotify={notify}
+        onRegistered={handleRegistered}
       />
 
       <BookingModal

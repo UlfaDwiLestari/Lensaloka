@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -58,6 +58,30 @@ export default function MapExplore({
   const [focusedPhotographer, setFocusedPhotographer] = useState(null);
   const [mapCenter, setMapCenter] = useState(PANGKALPINANG_CENTER);
   const [mapZoom, setMapZoom] = useState(11);
+  const [drawerTopOffset, setDrawerTopOffset] = useState(96);
+  const filterBarRef = useRef(null);
+
+  useEffect(() => {
+    const node = filterBarRef.current;
+    if (!node) return undefined;
+
+    const updateOffset = () => {
+      const rect = node.getBoundingClientRect();
+      setDrawerTopOffset(Math.round(rect.bottom + 12));
+    };
+
+    updateOffset();
+    window.addEventListener('resize', updateOffset);
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateOffset);
+      observer.observe(node);
+    }
+    return () => {
+      window.removeEventListener('resize', updateOffset);
+      if (observer) observer.disconnect();
+    };
+  }, []);
 
   const spotCategories = useMemo(
     () => categories.filter((c) => c.target_type === 'spot' || c.target_type === 'both'),
@@ -151,14 +175,17 @@ export default function MapExplore({
     <div className="relative h-[calc(100vh-64px)] w-full overflow-hidden bg-[#EFECE6]">
       {/* Floating Top Filter Bar */}
       <div className="pointer-events-none absolute inset-x-0 top-3 z-20 px-3 sm:px-5">
-        <div className="pointer-events-auto mx-auto flex max-w-[1540px] flex-wrap items-center gap-2 rounded-2xl border border-[#E5E2DC] bg-white/95 p-2.5 shadow-lg backdrop-blur-md">
+        <div
+          ref={filterBarRef}
+          className="pointer-events-auto mx-auto flex max-w-[1540px] flex-wrap items-center gap-2 rounded-2xl border border-[#E5E2DC] bg-white/95 p-2.5 shadow-lg backdrop-blur-md"
+        >
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari pantai, jembatan, kafe, atau alamat spot..."
+              placeholder="Cari nama spot atau alamat..."
               className="w-full rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] py-2 pl-9 pr-3 text-xs font-medium text-[#141413] outline-none transition focus:border-[#C26D1F] focus:bg-white"
             />
           </div>
@@ -471,6 +498,7 @@ export default function MapExplore({
         onOpenAuth={onOpenAuth}
         onNotify={onNotify}
         onReviewSubmitted={handleReviewSubmitted}
+        topOffset={drawerTopOffset}
       />
     </div>
   );
