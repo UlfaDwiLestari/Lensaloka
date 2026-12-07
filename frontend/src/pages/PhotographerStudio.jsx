@@ -148,7 +148,7 @@ export default function PhotographerStudio({ categories = [], spots = [], onNoti
         skill_ids: selectedSkills
       });
       await refreshUser();
-      onNotify(res.data?.message || 'Profil spasial fotografer berhasil disimpan.', 'success');
+      onNotify(res.data?.message || 'Profil fotografer berhasil disimpan.', 'success');
     } catch (err) {
       onNotify(err.response?.data?.message || 'Gagal menyimpan profil fotografer.', 'error');
     } finally {

@@ -4,14 +4,13 @@ import {
   Star,
   MapPin,
   Radar,
-  Building2,
-  Compass,
   MessageCircle,
   Send,
   Camera
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import ServiceTypeBadge from './ServiceTypeBadge';
 import { formatRupiah, formatPriceUnit, formatDateIndo } from '../utils/formatters';
 
 export default function PhotographerDetailModal({
@@ -94,35 +93,10 @@ export default function PhotographerDetailModal({
         <div className="flex items-start justify-between border-b border-[#E5E2DC] bg-[#F8F7F4] px-6 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                  (photographer.service_type === 'studio' || photographer.service_type === 'both' || photographer.has_physical_studio)
-                    ? 'border-sky-200 bg-sky-50 text-sky-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                }`}
-              >
-                {photographer.service_type === 'studio' ? (
-                  <>
-                    <Building2 className="h-3 w-3" />
-                    <span>Studio Fisik</span>
-                  </>
-                ) : photographer.service_type === 'both' ? (
-                  <>
-                    <Building2 className="h-3 w-3" />
-                    <span>Studio Fisik + Mobile</span>
-                  </>
-                ) : photographer.has_physical_studio ? (
-                  <>
-                    <Building2 className="h-3 w-3" />
-                    <span>Memiliki Studio Fisik</span>
-                  </>
-                ) : (
-                  <>
-                    <Compass className="h-3 w-3" />
-                    <span>Fotografer Mobile / On-Location</span>
-                  </>
-                )}
-              </span>
+              <ServiceTypeBadge
+                serviceType={photographer.service_type}
+                hasPhysicalStudio={photographer.has_physical_studio}
+              />
               <span className="inline-flex items-center gap-1 text-xs font-bold text-[#141413]">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                 {displayRating > 0 ? displayRating.toFixed(1) : 'Baru'} ({displayTotal} ulasan)

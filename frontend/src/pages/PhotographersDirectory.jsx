@@ -3,13 +3,13 @@ import {
   Search,
   Star,
   Radar,
-  Building2,
-  Compass,
+  MapPin,
   MessageCircle,
   Eye,
   Camera
 } from 'lucide-react';
 import api from '../services/api';
+import ServiceTypeBadge from '../components/ServiceTypeBadge';
 import { formatRupiah, formatPriceUnit } from '../utils/formatters';
 
 export default function PhotographersDirectory({
@@ -22,6 +22,7 @@ export default function PhotographersDirectory({
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [serviceType, setServiceType] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
 
@@ -38,6 +39,7 @@ export default function PhotographersDirectory({
         const params = {};
         if (search.trim()) params.search = search.trim();
         if (categoryId) params.category_id = categoryId;
+        if (serviceType) params.service_type = serviceType;
         if (maxPrice) params.max_price = maxPrice;
         if (availableOnly) params.available_only = 'true';
 
@@ -55,7 +57,7 @@ export default function PhotographersDirectory({
       active = false;
       clearTimeout(timer);
     };
-  }, [search, categoryId, maxPrice, availableOnly, onNotify]);
+  }, [search, categoryId, serviceType, maxPrice, availableOnly, onNotify]);
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6">
@@ -78,7 +80,7 @@ export default function PhotographersDirectory({
       </div>
 
       {/* Filter Bar */}
-      <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]" />
           <input
@@ -95,7 +97,7 @@ export default function PhotographersDirectory({
           onChange={(e) => setCategoryId(e.target.value)}
           className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-xs font-semibold text-[#141413] outline-none focus:border-[#C26D1F]"
         >
-          <option value="">Semua Spesialisasi Foto</option>
+          <option value="">Semua Spesialisasi</option>
           {skillCategories.map((cat) => (
             <option key={cat.category_id} value={cat.category_id}>
               {cat.category_name}
@@ -104,18 +106,28 @@ export default function PhotographersDirectory({
         </select>
 
         <select
+          value={serviceType}
+          onChange={(e) => setServiceType(e.target.value)}
+          className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-xs font-semibold text-[#141413] outline-none focus:border-[#C26D1F]"
+        >
+          <option value="">Semua Tipe Layanan</option>
+          <option value="studio">Studio Fisik</option>
+          <option value="freelance">Freelance Mobile</option>
+        </select>
+
+        <select
           value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value)}
           className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-xs font-semibold text-[#141413] outline-none focus:border-[#C26D1F]"
         >
-          <option value="">Semua Rentang Harga</option>
+          <option value="">Semua Harga</option>
           <option value="250000">Maksimal Rp250.000</option>
           <option value="500000">Maksimal Rp500.000</option>
           <option value="1000000">Maksimal Rp1.000.000</option>
         </select>
 
         <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-xs font-bold text-[#141413]">
-          <span>Hanya yang Siap Terima Jadwal</span>
+          <span>Siap Terima Jadwal</span>
           <input
             type="checkbox"
             checked={availableOnly}
@@ -142,7 +154,7 @@ export default function PhotographersDirectory({
             Fotografer Tidak Ditemukan
           </h3>
           <p className="mt-1 text-xs text-[#57534E]">
-            Coba ubah filter spesialisasi atau naikkan batas maksimal harga.
+            Coba ubah filter spesialisasi, tipe layanan, atau batas harga.
           </p>
         </div>
       ) : (
@@ -180,24 +192,11 @@ export default function PhotographersDirectory({
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        {pg.service_type === 'studio' ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-                            <Building2 className="h-3 w-3" /> Studio Fisik
-                          </span>
-                        ) : pg.service_type === 'both' ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
-                            <Building2 className="h-3 w-3" /> Studio + Mobile
-                          </span>
-                        ) : pg.has_physical_studio ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-                            <Building2 className="h-3 w-3" /> Studio Fisik
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                            <Compass className="h-3 w-3" /> Mobile Freelance
-                          </span>
-                        )}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <ServiceTypeBadge
+                          serviceType={pg.service_type}
+                          hasPhysicalStudio={pg.has_physical_studio}
+                        />
                         {!pg.is_available && (
                           <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
                             Jadwal Penuh
@@ -207,9 +206,16 @@ export default function PhotographersDirectory({
                       <h2 className="mt-2 text-lg font-extrabold text-[#141413]">
                         {pg.studio_name}
                       </h2>
-                      <p className="text-xs text-[#57534E]">
-                        Basis {pg.base_city} • Radius {pg.service_radius_km} km
-                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#57534E]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-[#C26D1F]" />
+                          Basis {pg.base_city}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Radar className="h-3 w-3 text-[#C26D1F]" />
+                          Jangkauan {pg.service_radius_km} km
+                        </span>
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1 rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1 text-xs font-extrabold text-[#141413] tabular-nums">

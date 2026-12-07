@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import ServiceTypeBadge from './ServiceTypeBadge';
 import {
   formatRupiah,
   formatPriceUnit,
@@ -152,7 +153,7 @@ export default function SpotDetailDrawer({
       </div>
 
       {/* Scrollable Body */}
-      <div className="drawer-scroll flex-1 space-y-6 overflow-y-auto p-5">
+      <div className="drawer-scroll flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
         {/* Quick Field Specs Grid */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] p-3">
@@ -209,9 +210,8 @@ export default function SpotDetailDrawer({
               <div>
                 <span className="font-bold">Catatan Izin & Lapangan: </span>
                 <span>{spot.permit_notes}</span>
-                <div className="mt-1 font-mono text-[11px] text-amber-800">
-                  Jam Operasional: {spot.opening_hours} • GPS: {Number(spot.latitude).toFixed(4)},{' '}
-                  {Number(spot.longitude).toFixed(4)}
+                <div className="mt-1 text-[11px] font-medium text-amber-800">
+                  Jam operasional: {spot.opening_hours}
                 </div>
               </div>
             </div>
@@ -241,7 +241,7 @@ export default function SpotDetailDrawer({
                 <span>Fotografer yang Menjangkau Spot Ini</span>
               </h3>
               <p className="text-[11px] text-[#57534E]">
-                Dihitung otomatis via radius layanan spasial (`ST_Distance_Sphere`)
+                Fotografer aktif yang bisa menjangkau lokasi ini.
               </p>
             </div>
             <span className="rounded-full bg-[#FDF4EB] px-2.5 py-0.5 text-xs font-extrabold text-[#C26D1F] tabular-nums">
@@ -260,34 +260,49 @@ export default function SpotDetailDrawer({
             </div>
           ) : matchedPhotographers.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#E5E2DC] bg-[#F8F7F4] p-4 text-center text-xs text-[#57534E]">
-              Belum ada fotografer aktif yang radius layanannya mencakup koordinat spot ini.
+              Belum ada fotografer aktif yang menjangkau lokasi ini.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {matchedPhotographers.map((pg) => (
                 <div
                   key={pg.photographer_id}
-                  className="rounded-xl border border-[#E5E2DC] bg-white p-3.5 shadow-sm transition hover:border-[#C26D1F]/60"
+                  className="rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-sm transition hover:border-[#C26D1F]/60"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-extrabold text-[#141413]">
-                          {pg.studio_name}
-                        </span>
-                        <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 tabular-nums">
-                          {pg.distance_km} km
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ServiceTypeBadge
+                          serviceType={pg.service_type}
+                          hasPhysicalStudio={pg.has_physical_studio}
+                        />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 tabular-nums">
+                          <MapPin className="h-3 w-3" />
+                          {pg.distance_km} km dari spot
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#57534E]">
-                        Basis {pg.base_city} (Radius {pg.service_radius_km} km) • Rating{' '}
-                        <span className="font-bold text-[#141413]">
-                          {pg.avg_rating > 0 ? pg.avg_rating.toFixed(1) : 'Baru'}
+                      <h4 className="mt-2 truncate text-sm font-extrabold text-[#141413]">
+                        {pg.studio_name}
+                      </h4>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#57534E]">
+                        <span>Basis {pg.base_city}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Radar className="h-3 w-3 text-[#C26D1F]" />
+                          Jangkauan {pg.service_radius_km} km
                         </span>
-                      </p>
+                        <span>
+                          Rating{' '}
+                          <span className="font-bold text-[#141413]">
+                            {pg.avg_rating > 0 ? pg.avg_rating.toFixed(1) : 'Baru'}
+                          </span>
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-xs font-extrabold text-[#C26D1F] tabular-nums">
+                    <div className="shrink-0 sm:text-right">
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-[#57534E]">
+                        Mulai dari
+                      </div>
+                      <div className="text-sm font-extrabold text-[#C26D1F] tabular-nums">
                         {formatRupiah(pg.price_start)}
                       </div>
                       <div className="text-[10px] text-[#57534E]">
@@ -297,7 +312,7 @@ export default function SpotDetailDrawer({
                   </div>
 
                   {pg.skills_list && pg.skills_list.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1">
+                    <div className="mt-3 flex flex-wrap gap-1.5">
                       {pg.skills_list.map((sk, i) => (
                         <span
                           key={i}
@@ -310,11 +325,11 @@ export default function SpotDetailDrawer({
                   )}
 
                   {pg.spot_portfolios && pg.spot_portfolios.length > 0 && (
-                    <div className="mt-2.5 flex items-center gap-2 rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] p-2">
+                    <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] p-2.5">
                       <img
                         src={pg.spot_portfolios[0].photo_url}
                         alt={pg.spot_portfolios[0].title}
-                        className="h-10 w-10 rounded-md object-cover"
+                        className="h-11 w-11 rounded-lg object-cover"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="text-[10px] font-bold uppercase tracking-wide text-[#C26D1F]">
@@ -327,11 +342,11 @@ export default function SpotDetailDrawer({
                     </div>
                   )}
 
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="mt-4 flex flex-col gap-2 border-t border-[#E5E2DC] pt-3 sm:flex-row">
                     <button
                       type="button"
                       onClick={() => onOpenBooking(pg, spot)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#C26D1F] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#9A5416]"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C26D1F] px-3 py-2.5 text-xs font-bold text-white transition hover:bg-[#9A5416]"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       <span>Booking / WhatsApp</span>
@@ -340,9 +355,10 @@ export default function SpotDetailDrawer({
                       <button
                         type="button"
                         onClick={() => onSelectPhotographerOnMap(pg)}
-                        className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-2 text-[11px] font-semibold text-[#141413] hover:bg-[#E5E2DC]/60"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-2.5 text-xs font-semibold text-[#141413] hover:bg-[#E5E2DC]/60 sm:min-w-[124px]"
                       >
-                        Lihat Radius
+                        <Radar className="h-3.5 w-3.5 text-[#C26D1F]" />
+                        <span>Lihat Radius</span>
                       </button>
                     )}
                   </div>

@@ -271,7 +271,7 @@ async function matchPhotographersForSpot(req, res) {
 
 async function getPhotographers(req, res) {
   try {
-    const { category_id, max_price, search, available_only } = req.query;
+    const { category_id, max_price, search, available_only, service_type } = req.query;
     const conditions = [];
     const params = [];
 
@@ -280,6 +280,14 @@ async function getPhotographers(req, res) {
         'EXISTS (SELECT 1 FROM photographer_skills ps WHERE ps.photographer_id = v.photographer_id AND ps.category_id = ?)'
       );
       params.push(Number(category_id));
+    }
+
+    if (service_type === 'studio') {
+      conditions.push("v.service_type IN ('studio', 'both')");
+    } else if (service_type === 'freelance') {
+      conditions.push("v.service_type IN ('freelance', 'both')");
+    } else if (service_type === 'both') {
+      conditions.push("v.service_type = 'both'");
     }
 
     if (max_price && !Number.isNaN(Number(max_price)) && Number(max_price) > 0) {
