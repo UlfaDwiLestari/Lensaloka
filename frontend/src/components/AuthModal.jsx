@@ -160,7 +160,7 @@ export default function AuthModal({ isOpen, onClose, onNotify, onRegistered }) {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Contoh: Achmad Daffa"
+                    placeholder="Contoh: Rizky Pratama"
                     className="w-full rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2.5 text-sm text-[#141413] outline-none transition focus:border-[#C26D1F] focus:bg-white"
                   />
                 </div>
